@@ -42,13 +42,13 @@ export default function Footer() {
             <h3 className="text-xs font-semibold tracking-[0.2em] text-gray-500">CONTACT ME</h3>
             <div className="mt-4 flex flex-col items-start gap-2">
               <motion.a
-                href="mailto:devendhiran.techorg.com"
+                href="mailto:devendhiran.techorg@gmail.com"
                 className="break-all text-lg text-[#f2f2ed] hover:text-white hover:underline underline-offset-4"
                 whileInView={{ opacity: [1, 0.4, 1], scale: [1, 1.05, 1] }}
                 viewport={{ once: false, amount: 0.5 }}
                 transition={{ repeat: 4, duration: 0.35 }}
               >
-              devendhiran.techorg.com
+              devendhiran.techorg@gmail.com
               </motion.a>
               <motion.a
                 href="https://acesse.one/20b7brh"
