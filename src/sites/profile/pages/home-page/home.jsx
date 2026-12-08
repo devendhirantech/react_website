@@ -1,8 +1,8 @@
-import ProductHeader from "../components/product-header";
-import Footer from "../components/footer";
+import ProductHeader from "../../components/product-header";
+import Footer from "../../components/Footer";
 import { TypeAnimation } from "react-type-animation";
 import { motion } from "framer-motion";
-import timelineEntries from "../components/data/timeline.json";
+import timelineEntries from "../../components/data/timeline.json";
 
 export default function Home() {
   return (

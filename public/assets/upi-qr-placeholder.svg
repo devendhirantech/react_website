@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title description">
+  <title id="title">Replace with your UPI QR code</title>
+  <desc id="description">A placeholder QR-style graphic. This is not a scannable payment code.</desc>
+  <rect width="240" height="240" rx="12" fill="#fff"/>
+  <g fill="#17231b">
+    <path d="M22 22h66v66H22zm12 12v42h42V34zM40 40h30v30H40zM152 22h66v66h-66zm12 12v42h42V34zm8 8h26v26h-26zM22 152h66v66H22zm12 12v42h42v-42zm8 8h26v26H42z"/>
+    <path d="M108 22h12v12h-12zm18 0h12v24h-12zm-18 24h18v12h-18zm24 6h12v24h-12zm-24 18h18v12h-18zm30 12h18v12h-18zm18 18h12v18h-12zm18-12h12v24h-12zm24 0h12v12h-12zm-96 30h18v12h-18zm24 0h12v24h-12zm18 6h18v12h-18zm24 12h12v18h-12zm18 0h12v12h-12zm24 0h12v24h-12zm-96 24h12v12h-12zm18 6h24v12h-24zm30 0h12v24h-12zm18 12h18v12h-18zm24-6h12v18h-12zm-84 18h18v12h-18zm24 6h12v12h-12zm24 0h12v18h-12zm24 6h12v12h-12zm18-6h18v12h-18z"/>
+  </g>
+  <rect x="22" y="106" width="196" height="25" rx="12" fill="#eaf7ed"/>
+  <text x="120" y="123" fill="#15803d" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle">REPLACE WITH YOUR UPI QR</text>
+</svg>
