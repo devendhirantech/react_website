@@ -4,7 +4,7 @@ import ProductsSite from './sites/products/App'
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
 
-  if (path === '/products' || path.startsWith('/products/')) {
+  if (path === '/sale' || path.startsWith('/sale/')) {
     return <ProductsSite />
   }
 

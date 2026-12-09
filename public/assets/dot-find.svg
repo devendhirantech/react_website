@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 96 320 320" width="48" height="48" fill="none">
+  <!-- Outer D-shaped chamfered frame: top-left & top-right -->
+  <path fill="#1A1A1A" d="M124 96H329L416 183V329L329 416H162L205 373H311L373 311V201L311 139H139V193H96V124L124 96Z"/>
+  <!-- Outer D-shaped frame: lower-left segmented bar -->
+  <path fill="#1A1A1A" d="M96 213H139V307L96 350V213Z"/>
+  <!-- Octagonal magnifying glass ring + handle -->
+  <path fill="#1A1A1A" fill-rule="evenodd" clip-rule="evenodd" d="M221 171H291L341 221V291L291 341H221L204 324L187 341V356L128 416H112L96 400V384L156 325H171L188 308L171 291V221L221 171ZM232 197L197 232V280L232 315H280L315 280V232L280 197H232Z"/>
+  <!-- Center crimson dot -->
+  <circle cx="256" cy="256" r="30" fill="#8E0000"/>
+</svg>

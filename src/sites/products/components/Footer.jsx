@@ -1,17 +1,13 @@
-import { WHATSAPP_NUMBER } from '../config'
-
-const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`
-
 export default function Footer() {
   return (
     <footer className="products-business-footer">
       <div className="products-business-footer-main">
         <div className="products-business-footer-brand">
-          <a className="products-brand" href="/products" aria-label="Budget Finds home">
-            <span className="products-brand-mark">bf</span>
-            <span>budget<span>finds</span></span>
+          <a className="products-brand" href="/sale/" aria-label="dotfinds home">
+            <img src="/assets/dot-find.svg" width="32" height="32" alt="" />
+            <span>dotfinds</span>
           </a>
-          <p>Everyday finds, thoughtful prices. Browse our collection and place your order online.</p>
+          <p>Direct factory imports with zero middlemen. Trending products delivered to you at wholesale prices.</p>
         </div>
 
         <nav className="products-business-footer-links" aria-label="Shop">
@@ -23,15 +19,21 @@ export default function Footer() {
         <div className="products-business-footer-support">
           <h2>ORDERS &amp; SUPPORT</h2>
           <p>Pay securely by UPI at checkout.</p>
-          <p>Need help with an order? Get in touch on WhatsApp.</p>
-          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-            Chat with us <span aria-hidden="true">↗</span>
-          </a>
+          <p>Need help with bulk orders or delivery? Use our live chat anytime.</p>
+          <button
+            type="button"
+            onClick={() => {
+              window.Tawk_API?.showWidget?.()
+              window.Tawk_API?.maximize?.()
+            }}
+          >
+            Open Live Chat <span aria-hidden="true">↗</span>
+          </button>
         </div>
       </div>
 
       <div className="products-business-footer-bottom">
-        <span>© {new Date().getFullYear()} Budget Finds. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} dotfinds. All rights reserved.</span>
         <span>Small finds. Happy days. <span aria-hidden="true">✳</span></span>
       </div>
     </footer>

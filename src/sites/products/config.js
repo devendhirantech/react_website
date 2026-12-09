@@ -1,3 +1,5 @@
-export const WHATSAPP_NUMBER = '91XXXXXXXXXX'
-export const UPI_ID = 'your-upi-id@bank'
-export const UPI_QR_IMAGE = '/assets/upi-qr-placeholder.svg'
+export const UPI_ID = 'devadevendhirand@okhdfcbank'
+export const UPI_QR_IMAGE = '/assets/upi-qr.png'
+export const TAWK_PROPERTY_ID = '6b18f95c4628af43e7e4e29f'
+export const TAWK_WIDGET_ID = '1k9cos518'
+export const TELEGRAM_USERNAME = '@devendhiran4245'
