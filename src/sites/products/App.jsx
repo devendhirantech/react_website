@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Footer from './components/Footer'
 import './products.css'
 import { categories, products } from './catalog'
-import { TAWK_PROPERTY_ID, TAWK_WIDGET_ID, UPI_ID, UPI_QR_IMAGE } from './config'
+import { UPI_ID, WHATSAPP_NUMBER } from './config'
 
 const formatPrice = (amount) =>
   new Intl.NumberFormat('en-IN', {
@@ -10,6 +10,9 @@ const formatPrice = (amount) =>
     currency: 'INR',
     maximumFractionDigits: 0,
   }).format(amount)
+
+const getWhatsAppUrl = (message) =>
+  `https://wa.me/91${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
 
 function QuantityControl({ quantity, onChange, label }) {
   return (
@@ -61,43 +64,6 @@ function OrderSummary({ cart, onQuantityChange, total }) {
   )
 }
 
-function downloadQrImage() {
-  const download = (url, filename) => {
-    const link = document.createElement('a')
-    link.href = url
-    link.download = filename
-    link.click()
-  }
-
-  const image = new Image()
-  image.crossOrigin = 'anonymous'
-  image.onload = () => {
-    try {
-      const canvas = document.createElement('canvas')
-      const size = 800
-      const padding = 40
-      const availableSize = size - padding * 2
-      const scale = Math.min(availableSize / image.naturalWidth, availableSize / image.naturalHeight)
-      const width = image.naturalWidth * scale
-      const height = image.naturalHeight * scale
-      const context = canvas.getContext('2d')
-
-      if (!context || !width || !height) throw new Error('Unable to prepare QR image')
-
-      canvas.width = size
-      canvas.height = size
-      context.fillStyle = '#ffffff'
-      context.fillRect(0, 0, size, size)
-      context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height)
-      download(canvas.toDataURL('image/png'), 'budgetfinds-upi-qr.png')
-    } catch {
-      download(UPI_QR_IMAGE, 'budgetfinds-upi-qr.png')
-    }
-  }
-  image.onerror = () => download(UPI_QR_IMAGE, 'budgetfinds-upi-qr.png')
-  image.src = UPI_QR_IMAGE
-}
-
 export default function ProductsSite() {
   const [cart, setCart] = useState({})
   const [activeCategory, setActiveCategory] = useState('All')
@@ -106,9 +72,6 @@ export default function ProductsSite() {
   const [customer, setCustomer] = useState({ name: '', mobile: '', address: '' })
   const [order, setOrder] = useState(null)
   const [view, setView] = useState('store')
-  const [toast, setToast] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState('')
 
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -121,56 +84,10 @@ export default function ProductsSite() {
   const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)
   const total = products.reduce((sum, product) => sum + product.price * (cart[product.id] || 0), 0)
 
-  useEffect(() => {
-    const hasConfiguredTawkIds =
-      TAWK_PROPERTY_ID &&
-      TAWK_WIDGET_ID &&
-      !TAWK_PROPERTY_ID.startsWith('YOUR_') &&
-      !TAWK_WIDGET_ID.startsWith('YOUR_')
-    if (!hasConfiguredTawkIds) return undefined
-
-    window.Tawk_API = window.Tawk_API || {}
-    window.Tawk_LoadStart = new Date()
-    let active = true
-    const previousOnLoad = window.Tawk_API.onLoad
-    const previousOnChatMinimized = window.Tawk_API.onChatMinimized
-    const onTawkLoad = () => {
-      previousOnLoad?.()
-      if (active) window.Tawk_API?.showWidget?.()
-    }
-    const onChatMinimized = () => {
-      previousOnChatMinimized?.()
-    }
-    window.Tawk_API.onLoad = onTawkLoad
-    window.Tawk_API.onChatMinimized = onChatMinimized
-    window.Tawk_API?.showWidget?.()
-
-    const scriptUrl = `https://embed.tawk.to/${TAWK_PROPERTY_ID}/${TAWK_WIDGET_ID}`
-    let script = document.getElementById('tawk-widget-script')
-
-    if (!script) {
-      script = document.createElement('script')
-      script.id = 'tawk-widget-script'
-      script.async = true
-      script.charset = 'UTF-8'
-      script.src = scriptUrl
-      script.setAttribute('crossorigin', '*')
-      document.body.appendChild(script)
-    }
-
-    return () => {
-      active = false
-      window.Tawk_API?.hideWidget?.()
-      if (window.Tawk_API?.onLoad === onTawkLoad) {
-        window.Tawk_API.onLoad = previousOnLoad
-      }
-      if (window.Tawk_API?.onChatMinimized === onChatMinimized) {
-        window.Tawk_API.onChatMinimized = previousOnChatMinimized
-      }
-    }
-  }, [])
-
   function changeQuantity(productId, amount) {
+    const product = products.find((item) => item.id === productId)
+    if (!product || (amount > 0 && product.available === false)) return
+
     setCart((current) => {
       const nextQuantity = (current[productId] || 0) + amount
       const updated = { ...current }
@@ -180,12 +97,13 @@ export default function ProductsSite() {
     })
   }
 
-  async function placeOrder(event) {
+  function placeOrder(event) {
     event.preventDefault()
-    if (!cartCount || isSubmitting) return
+    if (!cartCount) return
 
+    const orderId = `DF-${Math.floor(100000 + Math.random() * 900000)}`
     const newOrder = {
-      id: '',
+      id: orderId,
       items: products.filter((product) => cart[product.id]).map((product) => ({
         ...product,
         quantity: cart[product.id],
@@ -193,72 +111,33 @@ export default function ProductsSite() {
       total,
       customer,
     }
+    const message = [
+      `Order ID: #${newOrder.id}`,
+      '',
+      ...newOrder.items.map((item) =>
+        `${item.name} × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`),
+      '',
+      `Product Total: ${formatPrice(newOrder.total)}`,
+      '*Note: Courier charges excluded (exact courier fee will be confirmed before dispatch).*',
+      '',
+      `Customer Name: ${newOrder.customer.name}`,
+      `Phone: ${newOrder.customer.mobile}`,
+      `Delivery Address: ${newOrder.customer.address}`,
+      '',
+      'Pay Product Amount (Courier Excluded):',
+      `upi://pay?pa=${UPI_ID}&pn=dotfinds&am=${newOrder.total}&cu=INR`,
+    ].join('\n')
+    const whatsappUrl = getWhatsAppUrl(message)
 
-    setIsSubmitting(true)
-    setSubmitError('')
-    try {
-      const response = await fetch('/api/place-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: newOrder.items.map(({ id, name, quantity, price }) => ({ id, name, quantity, price })),
-          total: newOrder.total,
-          customerName: newOrder.customer.name,
-          customerPhone: newOrder.customer.mobile,
-          customerAddress: newOrder.customer.address,
-        }),
-      })
-      let result
-      try {
-        result = await response.json()
-      } catch {
-        throw new Error('The order service returned an invalid response. Please try again.')
-      }
-
-      if (!response.ok || !result.ok || typeof result.orderId !== 'string') {
-        throw new Error(result.error || 'Could not place your order. Please try again.')
-      }
-
-      setSubmitError('')
-      setOrder({ ...newOrder, id: result.orderId })
-      setCheckoutOpen(false)
-      setView('placed')
-    } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Could not place your order. Please try again.')
-    } finally {
-      setIsSubmitting(false)
-    }
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+    setOrder({ ...newOrder, whatsappUrl })
+    setCheckoutOpen(false)
+    setView('placed')
   }
 
-  async function copyUpiId() {
-    try {
-      await navigator.clipboard.writeText(UPI_ID)
-      setToast('UPI ID copied')
-    } catch (error) {
-      setToast('Could not copy UPI ID. Please copy it manually.')
-    }
-    window.setTimeout(() => setToast(''), 2600)
-  }
-
-  function openPaymentChat() {
-    try {
-      const attributes = {
-        orderId: order.id,
-        name: order.customer.name,
-        total: formatPrice(order.total),
-      }
-      if (order.customer.email) attributes.email = order.customer.email
-      window.Tawk_API?.setAttributes?.(attributes)
-    } catch (error) {
-      console.error('Could not attach order details to the live chat.', error)
-    }
-
-    openLiveChat()
-  }
-
-  function openLiveChat() {
-    window.Tawk_API?.showWidget?.()
-    window.Tawk_API?.maximize?.()
+  function openWholesaleEnquiry() {
+    const message = 'Hi dotfinds, I would like to enquire about a wholesale bulk order.'
+    window.open(getWhatsAppUrl(message), '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -269,64 +148,85 @@ export default function ProductsSite() {
         <button
           type="button"
           className="bf-announcement-cta"
-          onClick={openLiveChat}
+          onClick={openWholesaleEnquiry}
         >
           Enquire now <span className="bf-announcement-arrow" aria-hidden="true">→</span>
         </button>
       </div>
       <header className="products-header">
         <a className="products-brand" href="/sale/" aria-label="dotfinds home">
-          <img src="/assets/dot-find.svg" width="32" height="32" alt="" />
+          <img src="/assets/dot-find.svg" width="32" height="32" alt="dotfinds logo" />
           <span>dotfinds</span>
         </a>
-        <a className="products-profile-link" href="/profile">My profile ↗</a>
+        <a
+          className="products-profile-link"
+          href="/profile/"
+          title="Visit Dev's Portfolio"
+          aria-label="Visit Dev's Portfolio"
+        >
+          <img src="/assets/product-logo.svg" width="32" height="32" alt="Dev's profile picture" />
+        </a>
       </header>
 
-      {view === 'payment' && order ? (
-        <section className="products-payment-page">
-          <button className="products-back-link" type="button" onClick={() => setView('store')}>← Back to store</button>
-          <div className="products-payment-card">
-            <span className="products-eyebrow">ORDER {order.id}</span>
-            <h2>Complete Your Payment</h2>
-            <div className="products-payment-amount-row">
-              <p className="products-payment-amount">Pay {formatPrice(order.total)}</p>
-              <span className="products-courier-pill">+ Courier charges extra</span>
+      {view === 'placed' && order ? (
+        <section className="products-order-success" aria-labelledby="products-order-title">
+          <div className="products-order-success-card">
+            <div className="products-success-icon" aria-hidden="true">✓</div>
+            <h1 id="products-order-title">Order Placed!</h1>
+            <span className="products-order-id">ORDER #{order.id}</span>
+            <div className="products-success-summary">
+              {order.items.map((item) => (
+                <div key={item.id}>
+                  <span>{item.name} × {item.quantity}</span>
+                  <strong>{formatPrice(item.price * item.quantity)}</strong>
+                </div>
+              ))}
+              <div className="products-success-total">
+                <span>Product Total</span>
+                <strong>{formatPrice(order.total)}</strong>
+              </div>
             </div>
-            <p className="products-payment-fee-note">
-              Product amount only · Exact courier fee confirmed based on delivery location
+            <p className="products-courier-alert">
+              Courier charges excluded — exact delivery charge will be shared in your WhatsApp chat before dispatch.
             </p>
-            <div className="products-qr-card">
-              <img src={UPI_QR_IMAGE} alt="Placeholder UPI QR code. Replace this image with your payment QR." />
-              <strong>Scan to pay</strong>
-              <span>{UPI_ID}</span>
-            </div>
-            <div className="products-qr-actions">
-              <button type="button" className="products-secondary-button" onClick={copyUpiId}>Copy UPI ID</button>
-              <button type="button" className="products-secondary-button" onClick={downloadQrImage}>Download QR</button>
-            </div>
-            <p className="products-payment-instructions">
-              Scan &amp; pay using GPay, PhonePe, or Paytm, then open Live Chat below and tap the attachment (📎) icon to send your payment screenshot. We’ll confirm your order and courier charge shortly.
-            </p>
-            <button type="button" className="products-primary-button products-live-chat-button" onClick={openPaymentChat}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                <path d="M4.5 5.5h15v11h-8l-4.5 3v-3h-2.5v-11Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                <path d="M8 10h8M8 13h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-              Send Payment Screenshot in Live Chat
+            <button
+              type="button"
+              className="products-whatsapp-button"
+              onClick={() => window.open(order.whatsappUrl, '_blank', 'noopener,noreferrer')}
+            >
+              Open Order in WhatsApp <span aria-hidden="true">→</span>
             </button>
-            <p className="products-secure-note">Your order is reserved. Payment is confirmed manually.</p>
+            <button type="button" className="products-back-to-store" onClick={() => setView('store')}>
+              Back to store
+            </button>
           </div>
         </section>
       ) : (
         <>
           <section className="products-hero">
-            <div>
+            <div className="products-hero-glow" aria-hidden="true" />
+            <div className="products-hero-copy">
               <span className="products-eyebrow">GOOD FINDS, SMALL PRICES</span>
               <h1>Little things.<br /><span>Lovely prices.</span></h1>
               <p>Everyday favourites that make a little go a long way.</p>
             </div>
             <div className="products-hero-art" aria-hidden="true">
-              <span>✦</span><strong>Under<br />₹350</strong><span>✳</span>
+              <div className="products-ribbon-speed-lines">
+                <span />
+                <span />
+                <span />
+                <span />
+              </div>
+              <div className="products-ribbon-dot-grid products-ribbon-dot-grid-top" />
+              <div className="products-ribbon-dot-grid products-ribbon-dot-grid-bottom" />
+              <span className="products-ribbon-triangle products-ribbon-triangle-red" />
+              <span className="products-ribbon-triangle products-ribbon-triangle-green" />
+              <span className="products-ribbon-sparkle">✦</span>
+              <div className="products-ribbon-stack">
+                <div className="products-ribbon-max"><span>MAX PRICE ₹1500</span></div>
+                <div className="products-ribbon-starts">STARTS</div>
+                <div className="products-ribbon-from">FROM ₹10</div>
+              </div>
             </div>
           </section>
 
@@ -359,16 +259,48 @@ export default function ProductsSite() {
 
               <div className="products-grid">
                 {visibleProducts.map((product) => (
-                  <article className="products-product-card" key={product.id}>
+                  <article
+                    className={`products-product-card${product.available === false ? ' is-unavailable' : ''}`}
+                    key={product.id}
+                  >
                     <div className="products-product-image">
                       <img src={product.image} alt={product.name} loading="lazy" />
                       <span className="products-product-category">{product.category}</span>
                     </div>
                     <div className="products-product-info">
-                      <h2>{product.name}</h2>
+                      <div className="products-product-top">
+                        {product.available === false ? (
+                          <div className="products-product-title-row">
+                            <h2>{product.name}</h2>
+                            <span className="products-out-of-stock">Out of stock</span>
+                          </div>
+                        ) : (
+                          <h2>{product.name}</h2>
+                        )}
+                        {product.videoUrl && (
+                          <a
+                            className="products-video-link"
+                            href={product.videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            View realtime <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
+                      </div>
                       <div className="products-product-buy">
                         <strong>{formatPrice(product.price)}</strong>
-                        {cart[product.id] ? (
+                        {product.available === false ? (
+                          <button
+                            type="button"
+                            className="products-add-button"
+                            disabled
+                            aria-label={`${product.name} is out of stock`}
+                          >
+                            + Add
+                          </button>
+                        ) : cart[product.id] ? (
                           <QuantityControl
                             label={product.name}
                             quantity={cart[product.id]}
@@ -419,49 +351,26 @@ export default function ProductsSite() {
         </>
       )}
 
-      {view === 'placed' && order && (
-        <div className="products-modal-backdrop" role="presentation">
-          <section className="products-order-modal" role="dialog" aria-modal="true" aria-labelledby="products-order-title">
-            <div className="products-success-icon" aria-hidden="true">✓</div>
-            <span className="products-eyebrow">ORDER {order.id}</span>
-            <h2 id="products-order-title">Order Placed!</h2>
-            <p className="products-order-thanks">Thanks, {order.customer.name}! Your order details have been sent. Continue to payment when ready.</p>
-            <div className="products-modal-summary">
-              {order.items.map((item) => (
-                <div key={item.id}><span>{item.name} × {item.quantity}</span><strong>{formatPrice(item.price * item.quantity)}</strong></div>
-              ))}
-              <div className="products-modal-total"><span>Total to pay</span><strong>{formatPrice(order.total)}</strong></div>
-            </div>
-            <button type="button" className="products-primary-button products-modal-pay" onClick={() => setView('payment')}>
-              Proceed to Payment <span>→</span>
-            </button>
-            <button type="button" className="products-dismiss-button" onClick={() => setView('store')}>Continue shopping</button>
-          </section>
-        </div>
-      )}
-
       {checkoutOpen && (
         <div className="products-modal-backdrop" role="presentation">
           <section className="products-checkout-modal" role="dialog" aria-modal="true" aria-labelledby="products-checkout-title">
-            <button type="button" className="products-modal-close" onClick={() => setCheckoutOpen(false)} aria-label="Close checkout" disabled={isSubmitting}>×</button>
+            <button type="button" className="products-modal-close" onClick={() => setCheckoutOpen(false)} aria-label="Close checkout">×</button>
             <span className="products-eyebrow">JUST A FEW DETAILS</span>
             <h2 id="products-checkout-title">Where should we send it?</h2>
             <p>We’ll use these details to confirm and deliver your order.</p>
             <OrderSummary cart={cart} onQuantityChange={changeQuantity} total={total} />
-            {submitError && <p className="products-checkout-error" role="alert">{submitError}</p>}
             <form className="products-checkout-form" onSubmit={placeOrder}>
               <label>Customer name<input required autoComplete="name" value={customer.name} onChange={(event) => setCustomer({ ...customer, name: event.target.value })} placeholder="Your full name" /></label>
               <label>Mobile number<input required type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} autoComplete="tel" value={customer.mobile} onChange={(event) => setCustomer({ ...customer, mobile: event.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit mobile number" /></label>
               <label>Delivery area / address<textarea required rows="3" autoComplete="street-address" value={customer.address} onChange={(event) => setCustomer({ ...customer, address: event.target.value })} placeholder="Area, street and a nearby landmark" /></label>
-              <button type="submit" className="products-primary-button" disabled={!cartCount || isSubmitting}>
-                {isSubmitting ? 'Placing order…' : `Confirm Order · ${formatPrice(total)}`}
+              <button type="submit" className="products-primary-button" disabled={!cartCount}>
+                Confirm Order · {formatPrice(total)}
               </button>
             </form>
           </section>
         </div>
       )}
 
-      {toast && <div className="products-toast" role="status">{toast}</div>}
       <Footer />
     </main>
   )

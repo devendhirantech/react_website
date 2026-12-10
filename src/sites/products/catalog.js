@@ -6,6 +6,8 @@ export const products = [
     name: 'Miniature Car',
     category: 'Toys',
     price: 90,
+    available: true,
+    videoUrl: '',
     image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=80',
   },
   {
@@ -13,6 +15,8 @@ export const products = [
     name: 'Plastic Water Bottle',
     category: 'Bottles',
     price: 80,
+    available: true,
+    videoUrl: '',
     image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=80',
   },
   {
@@ -20,6 +24,8 @@ export const products = [
     name: 'Mini LED Lights',
     category: 'Mini LED Lights',
     price: 180,
+    available: true,
+    videoUrl: '',
     image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80',
   },
   {
@@ -27,6 +33,8 @@ export const products = [
     name: 'Touch Lamp',
     category: 'Fancy Items',
     price: 180,
+    available: true,
+    videoUrl: 'https://www.zoho.com/in/books/',
     image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80',
   },
   {
@@ -34,6 +42,8 @@ export const products = [
     name: 'Galaxy Star Projector',
     category: 'Toys',
     price: 350,
+    available: false,
+    videoUrl: '',
     image: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5865?auto=format&fit=crop&w=700&q=80',
   },
   {
@@ -41,6 +51,8 @@ export const products = [
     name: 'Ashtray',
     category: 'Fancy Items',
     price: 25,
+    available: true,
+    videoUrl: '',
     image: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=700&q=80',
   },
   {
@@ -48,6 +60,8 @@ export const products = [
     name: 'Laptop Stand',
     category: 'Fancy Items',
     price: 100,
+    available: true,
+    videoUrl: '',
     image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=700&q=80',
   },
   {
@@ -55,6 +69,8 @@ export const products = [
     name: 'Mini Speaker',
     category: 'Fancy Items',
     price: 250,
+    available: true,
+    videoUrl: '',
     image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=80',
   },
 ]
